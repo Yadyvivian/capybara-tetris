@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapiTetris 🍊 El Tetris Más Relajante del Mundo</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="shortcut icon" href="assets/block.png" type="image/png">
+</head>
+<body>
+    <!-- Background hot spring floating citrus/yuzus animations -->
+    <div id="spa-background"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header animate-fade-in">
+            <div class="logo-area">
+                <img src="assets/block.png" alt="Capi Block" class="logo-img">
+                <h1>Capi<span>Tetris</span></h1>
+            </div>
+            <p class="subtitle">Relájate y alinea bloques con los capibaras 🍊</p>
+            <div class="header-controls">
+                <button id="btn-theme" class="btn-icon" title="Cambiar Tema de Fondo">🎨</button>
+                <button id="btn-music" class="btn-icon" title="Música On/Off">🎵</button>
+                <button id="btn-rules" class="btn-icon" title="Cómo jugar">❓</button>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <main class="game-grid">
+            
+            <!-- Left Panel: Hold & How to Play -->
+            <aside class="panel-left animate-slide-in-left">
+                <div class="glass-card panel-hold">
+                    <h3>Guardado</h3>
+                    <div class="hold-box">
+                        <canvas id="canvas-hold" width="100" height="100"></canvas>
+                        <p class="hold-empty-text">Vacío</p>
+                    </div>
+                </div>
+
+                <div class="glass-card panel-controls-guide">
+                    <h3>Controles PC</h3>
+                    <ul class="control-list">
+                        <li><span>← / →</span> Mover Bloque</li>
+                        <li><span>↑ / X</span> Rotar Bloque</li>
+                        <li><span>↓</span> Caída Rápida</li>
+                        <li><span>Espacio</span> Caída Instantánea</li>
+                        <li><span>C / Shift</span> Guardar Pieza</li>
+                        <li><span>Esc / P</span> Pausar</li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Center Panel: The Game Board -->
+            <section class="panel-center animate-scale-in">
+                <div class="board-outer-ring">
+                    <div class="board-container">
+                        <canvas id="canvas-board" width="300" height="600"></canvas>
+                        
+                        <!-- Start Screen Overlay -->
+                        <div id="overlay-start" class="board-overlay active">
+                            <div class="overlay-content">
+                                <img src="assets/block.png" alt="Capy block logo" class="intro-logo animate-bounce">
+                                <h2>CapiTetris</h2>
+                                <p>Siente la paz interior del capibara en el spa de aguas termales.</p>
+                                <button id="btn-start" class="btn-primary animate-pulse">JUGAR</button>
+                            </div>
+                        </div>
+
+                        <!-- Paused Overlay -->
+                        <div id="overlay-paused" class="board-overlay">
+                            <div class="overlay-content">
+                                <img src="assets/sleeping.png" alt="Capy sleeping" class="overlay-img">
+                                <h2>Juego en Pausa</h2>
+                                <p>Los capibaras están tomando una siesta...</p>
+                                <button id="btn-resume" class="btn-primary">Reanudar</button>
+                            </div>
+                        </div>
+
+                        <!-- Game Over Overlay -->
+                        <div id="overlay-gameover" class="board-overlay">
+                            <div class="overlay-content">
+                                <img src="assets/sleeping.png" alt="Capy sleeping" class="overlay-img">
+                                <h2>¡Fin de la Siesta!</h2>
+                                <p>Puntaje final: <span id="final-score">0</span></p>
+                                <p>Llegaste al Nivel <span id="final-level">1</span></p>
+                                <button id="btn-restart" class="btn-primary">Jugar de Nuevo 🍊</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Controllers (Hidden on desktop) -->
+                <div class="mobile-controls">
+                    <div class="control-row">
+                        <button id="m-btn-hold" class="m-btn">C</button>
+                        <button id="m-btn-rotate" class="m-btn m-btn-action">↻</button>
+                        <button id="m-btn-drop" class="m-btn m-btn-action">⚡</button>
+                    </div>
+                    <div class="control-row d-pad">
+                        <button id="m-btn-left" class="m-btn">←</button>
+                        <button id="m-btn-down" class="m-btn">↓</button>
+                        <button id="m-btn-right" class="m-btn">→</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Score, Next Block & Progress -->
+            <aside class="panel-right animate-slide-in-right">
+                <div class="glass-card panel-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">PUNTOS</span>
+                        <span id="score" class="stat-val font-accent">000000</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">NIVEL</span>
+                        <span id="level" class="stat-val">1</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">LÍNEAS</span>
+                        <span id="lines" class="stat-val">0</span>
+                    </div>
+                </div>
+
+                <div class="glass-card panel-next">
+                    <h3>Siguiente</h3>
+                    <div class="next-box">
+                        <canvas id="canvas-next" width="100" height="100"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card panel-unlock">
+                    <h3>Siguiente Regalo 🎁</h3>
+                    <div class="unlock-progress-container">
+                        <div class="progress-bar-track">
+                            <div id="unlock-progress" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <p class="unlock-desc">¡Sube al nivel <span id="next-unlock-level">2</span> para desbloquear una foto de capibara!</p>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Panel: Capybara Gallery -->
+        <section class="gallery-section animate-fade-in">
+            <div class="glass-card gallery-container">
+                <div class="gallery-header">
+                    <h2>🍊 Galería de Capibaras Desbloqueados</h2>
+                    <span class="gallery-count"><span id="unlocked-count">0</span> / 4 Desbloqueados</span>
+                </div>
+                <div class="gallery-grid">
+                    <!-- Photo 1: Spa -->
+                    <div class="gallery-card locked" id="card-spa" data-title="Bañito Termal Relajante" data-desc="Capibara meditando en aguas termales con naranjas y yuzus. Máximo relax.">
+                        <div class="card-image-wrapper">
+                            <img src="assets/spa.png" alt="Spa Capybara" class="gallery-img">
+                            <div class="lock-overlay">
+                                <span class="lock-icon">🔒</span>
+                                <p>Desbloquea al Nivel 2</p>
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <h4>Bañito Termal Relajante</h4>
+                            <p>Desbloqueado al Nivel 2</p>
+                        </div>
+                    </div>
+
+                    <!-- Photo 2: Sleeping -->
+                    <div class="gallery-card locked" id="card-sleeping" data-title="La Gran Siesta" data-desc="Un capibara durmiendo tiernamente bajo una mantita en su almohada. No molestar.">
+                        <div class="card-image-wrapper">
+                            <img src="assets/sleeping.png" alt="Sleeping Capybara" class="gallery-img">
+                            <div class="lock-overlay">
+                                <span class="lock-icon">🔒</span>
+                                <p>Desbloquea al Nivel 4</p>
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <h4>La Gran Siesta</h4>
+                            <p>Desbloqueado al Nivel 4</p>
+                        </div>
+                    </div>
+
+                    <!-- Photo 3: Space -->
+                    <div class="gallery-card locked" id="card-astronaut" data-title="Capi-Astronauta" data-desc="Flotando en el espacio sideral. Un capibara en gravedad cero manteniendo la calma interestelar.">
+                        <div class="card-image-wrapper">
+                            <img src="assets/astronaut.png" alt="Astronaut Capybara" class="gallery-img">
+                            <div class="lock-overlay">
+                                <span class="lock-icon">🔒</span>
+                                <p>Desbloquea al Nivel 6</p>
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <h4>Capi-Astronauta</h4>
+                            <p>Desbloqueado al Nivel 6</p>
+                        </div>
+                    </div>
+
+                    <!-- Photo 4: Block Face -->
+                    <div class="gallery-card locked" id="card-block" data-title="Capi Pixel-Art" data-desc="El capibara en su máxima expresión digital pixelada. El rey de las piezas.">
+                        <div class="card-image-wrapper">
+                            <img src="assets/block.png" alt="Block Capybara" class="gallery-img">
+                            <div class="lock-overlay">
+                                <span class="lock-icon">🔒</span>
+                                <p>Desbloquea al Nivel 8</p>
+                            </div>
+                        </div>
+                        <div class="card-info">
+                            <h4>Capi Pixel-Art</h4>
+                            <p>Desbloqueado al Nivel 8</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>Hecho con 🍊 y mucho relax por Antigravity para ti.</p>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <!-- Level Up / Unlock Modal -->
+    <div id="modal-unlock" class="modal-overlay">
+        <div class="glass-card modal-content animate-pop-in">
+            <div class="modal-header">
+                <h2>🎉 ¡REVELACIÓN DE CAPIBARA! 🎉</h2>
+                <button id="modal-close" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <img id="modal-img" src="" alt="Capy Unlocked" class="modal-unlocked-img">
+                <h3 id="modal-title">Capibara de la Fortuna</h3>
+                <p id="modal-desc">Descripción graciosa del capibara...</p>
+                <div class="modal-actions">
+                    <button id="modal-btn-ok" class="btn-primary">¡Qué tierno! Seguir Jugando 🍊</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="modal-rules" class="modal-overlay">
+        <div class="glass-card modal-content animate-pop-in">
+            <div class="modal-header">
+                <h2>🍊 Cómo Jugar CapiTetris</h2>
+                <button id="rules-close" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body text-left">
+                <p><strong>CapiTetris</strong> es el Tetris clásico pero diseñado para ser ultra-relajante y tierno. Estas son las reglas especiales:</p>
+                <ul>
+                    <li>Alinea las líneas horizontales para borrarlas y ganar puntos.</li>
+                    <li>¡Cada vez que completas líneas o subes de nivel, te acercas a desbloquear adorables fotos en la <strong>Galería de Capibaras</strong>!</li>
+                    <li>Sube de nivel para ver tus capibaras. Desbloqueos en los niveles:
+                        <ul>
+                            <li><strong>Nivel 2</strong>: Bañito Termal 🍊</li>
+                            <li><strong>Nivel 4</strong>: La Gran Siesta 😴</li>
+                            <li><strong>Nivel 6</strong>: Capi-Astronauta 🚀</li>
+                            <li><strong>Nivel 8</strong>: Capi Pixel-Art 🎨</li>
+                        </ul>
+                    </li>
+                    <li>Puedes guardar una pieza para después presionando <strong>C</strong> o <strong>Shift</strong> en PC, o pulsando el botón <strong>C</strong> en dispositivos móviles.</li>
+                </ul>
+                <div class="modal-actions">
+                    <button id="rules-btn-ok" class="btn-primary">¡Entendido! A relajarme 🍊</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="game.js?v=2.2"></script>
+</body>
+</html>
